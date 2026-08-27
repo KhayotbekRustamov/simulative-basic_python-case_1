@@ -1,0 +1,31 @@
+import glob
+import os
+import re
+import pandas as pd
+
+def process_files(input_path, output_path):
+    files = glob.glob(f'{input_path}\*.csv')
+    
+    filenames = []
+    for filename in files:
+        filenames.append(os.path.basename(filename))
+    
+    pattern = r'\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d+\.csv'
+    correct_filenames = []
+    for path in filenames:
+        if re.match(pattern, path):
+            correct_filenames.append(path)
+    result = []
+    for filename in correct_filenames:
+        result.append(os.path.join(input_path, filename))
+    
+    datas = []
+    for i in range(len(result)):
+        df_i = pd.read_csv(result[i])
+        datas.append(df_i) 
+        
+    combined = pd.concat(datas)
+    
+    os.makedirs(output_path, exist_ok=True)
+    
+    combined.to_csv(os.path.join(output_path, 'combined_data.csv'), index=False)
